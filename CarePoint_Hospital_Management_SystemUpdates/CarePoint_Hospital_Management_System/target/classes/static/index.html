@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarePoint | Hospital Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="brand" href="#"><span class="brand-mark">✚</span><span>CarePoint<small>HOSPITAL MANAGEMENT</small></span></a>
+    <div class="topbar-right"><span class="live-dot"></span> Patient Records &amp; Administration</div>
+  </div>
+</header>
+
+<main class="container-fluid px-3 px-lg-4 py-4 app-shell">
+  <section class="welcome-card mb-4">
+    <div>
+      <div class="eyebrow">HOSPITAL ADMINISTRATION PORTAL</div>
+      <h1>Patient Management</h1>
+      <p>Manage patient information, maintain records and generate reports from one place.</p>
+    </div>
+    <div class="welcome-icon">✚</div>
+  </section>
+
+  <div id="alertBox" class="alert d-none" role="alert"></div>
+
+  <section class="row g-3 mb-4">
+    <div class="col-12 col-md-4"><div class="summary-card"><div class="summary-icon patients-icon">♙</div><div><span>Total Patients</span><strong id="totalPatients">0</strong></div></div></div>
+    <div class="col-12 col-md-4"><div class="summary-card"><div class="summary-icon doctors-icon">⚕</div><div><span>Doctors Assigned</span><strong id="totalDoctors">0</strong></div></div></div>
+    <div class="col-12 col-md-4"><div class="summary-card"><div class="summary-icon ailments-icon">＋</div><div><span>Recorded Ailments</span><strong id="totalAilments">0</strong></div></div></div>
+  </section>
+
+  <section class="workspace-card">
+    <div class="workspace-heading">
+      <div><h2>Patient Workspace</h2><p>Choose an operation below to manage hospital records.</p></div>
+      <button class="btn btn-light border" id="refreshBtn">↻ Refresh data</button>
+    </div>
+
+    <ul class="nav nav-pills operation-tabs" id="operationTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#dashboardPane" type="button">▦ Dashboard</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#addPane" type="button">＋ Add Patient</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#viewPane" type="button">☷ View Patients</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#editPane" type="button">✎ Edit Patient</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#deletePane" type="button">⌫ Delete Patient</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#reportsPane" type="button">▤ Reports</button></li>
+    </ul>
+
+    <div class="tab-content p-3 p-lg-4">
+      <div class="tab-pane fade show active" id="dashboardPane">
+        <div class="section-title"><div><h3>Dashboard Overview</h3><p>Quick overview of patient records stored in the database.</p></div></div>
+        <div class="dashboard-grid">
+          <div class="mini-panel"><h4>Recent Patient Records</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Patient</th><th>Admission</th><th>Doctor</th></tr></thead><tbody id="recentPatients"><tr><td colspan="4" class="empty-cell">Loading...</td></tr></tbody></table></div></div>
+          <div class="mini-panel"><h4>Doctor-wise Patient Summary</h4><div id="doctorMetrics" class="metric-list">Loading...</div></div>
+          <div class="mini-panel"><h4>Ailment-wise Patient Summary</h4><div id="ailmentMetrics" class="metric-list">Loading...</div></div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="addPane">
+        <div class="section-title"><div><h3>Add New Patient</h3><p>Enter the patient details below. Patient ID is generated automatically.</p></div><span class="step-tag">CREATE RECORD</span></div>
+        <form id="addPatientForm" class="patient-form">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="addPatientName">Patient Name <b>*</b></label><input class="form-control" id="addPatientName" maxlength="100" required placeholder="Enter full name"></div>
+            <div class="col-md-3"><label class="form-label" for="addAge">Age <b>*</b></label><input type="number" class="form-control" id="addAge" min="0" max="120" step="1" required placeholder="0–120"></div>
+            <div class="col-md-3"><label class="form-label d-block">Gender <b>*</b></label>
+              <div class="d-flex flex-wrap gap-3 pt-2" id="addGenderGroup">
+                <div class="form-check"><input class="form-check-input" type="radio" name="addGender" id="addGenderFemale" value="Female" required><label class="form-check-label" for="addGenderFemale">Female</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="addGender" id="addGenderMale" value="Male"><label class="form-check-label" for="addGenderMale">Male</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="addGender" id="addGenderOther" value="Other"><label class="form-check-label" for="addGenderOther">Other</label></div>
+              </div></div>
+            <div class="col-md-6"><label class="form-label" for="addAdmissionDate">Admission Date <b>*</b></label><input type="date" class="form-control" id="addAdmissionDate" required></div>
+            <div class="col-md-6"><label class="form-label" for="addAssignedDoctor">Assigned Doctor <b>*</b></label><select class="form-select" id="addAssignedDoctor" required><option value="">Select doctor</option><option>Dr. Mehta</option><option>Dr. Kumar</option><option>Dr. Priya</option><option>Dr. Rao</option></select></div>
+            <div class="col-12"><label class="form-label" for="addAilment">Ailment / Medical Condition <b>*</b></label><select class="form-select" id="addAilment" required><option value="">Select ailment</option><option>Fever</option><option>Diabetes</option><option>Heart Problem</option><option>Migraine</option><option>Asthma</option><option>Hypertension</option><option>Fracture</option><option>Infection</option><option>Viral Fever</option><option>Other</option></select></div>
+          </div>
+          <div class="form-footer"><span class="form-hint">* Required fields · Age must be between 0 and 120.</span><div><button type="reset" class="btn btn-outline-secondary me-2">Clear Form</button><button class="btn btn-primary px-4" type="submit">Save Patient</button></div></div>
+        </form>
+      </div>
+
+      <div class="tab-pane fade" id="viewPane">
+        <div class="section-title"><div><h3>All Patient Records</h3><p>Search and review patient details stored in MySQL.</p></div><span class="step-tag">READ RECORDS</span></div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-8"><input id="viewSearch" class="form-control" placeholder="Search by patient name, ailment or doctor..."></div>
+          <div class="col-md-4 d-grid d-md-flex justify-content-md-end"><button id="viewRefreshBtn" class="btn btn-outline-primary">↻ Reload Records</button></div>
+        </div>
+        <div class="table-responsive"><table class="table table-hover align-middle data-table"><thead><tr><th>Patient ID</th><th>Patient Name</th><th>Age</th><th>Gender</th><th>Admission Date</th><th>Ailment</th><th>Assigned Doctor</th></tr></thead><tbody id="patientTableBody"><tr><td colspan="7" class="empty-cell">Loading...</td></tr></tbody></table></div>
+        <div class="table-foot"><span id="viewCount">0 records</span><span>Live database records</span></div>
+      </div>
+
+      <div class="tab-pane fade" id="editPane">
+        <div class="section-title"><div><h3>Update Patient Details</h3><p>Select a patient ID to load the existing details, make changes and save.</p></div><span class="step-tag">UPDATE RECORD</span></div>
+        <div class="edit-selector row g-2 align-items-end mb-4">
+          <div class="col-md-5"><label class="form-label" for="editPatientSelect">Select Patient</label><select class="form-select" id="editPatientSelect"><option value="">Choose patient ID - Name</option></select></div>
+          <div class="col-md-3"><button type="button" id="loadEditBtn" class="btn btn-outline-primary w-100">Load Patient Details</button></div>
+          <div class="col-md-4"><div class="selector-note">Choose a record before editing its information.</div></div>
+        </div>
+        <form id="editPatientForm" class="patient-form disabled-form">
+          <input type="hidden" id="editPatientId">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="editPatientName">Patient Name <b>*</b></label><input class="form-control" id="editPatientName" maxlength="100" required disabled></div>
+            <div class="col-md-3"><label class="form-label" for="editAge">Age <b>*</b></label><input type="number" class="form-control" id="editAge" min="0" max="120" required disabled></div>
+            <div class="col-md-3"><label class="form-label d-block">Gender <b>*</b></label>
+              <div class="d-flex flex-wrap gap-3 pt-2" id="editGenderGroup">
+                <div class="form-check"><input class="form-check-input" type="radio" name="editGender" id="editGenderFemale" value="Female" required disabled><label class="form-check-label" for="editGenderFemale">Female</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="editGender" id="editGenderMale" value="Male" disabled><label class="form-check-label" for="editGenderMale">Male</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="editGender" id="editGenderOther" value="Other" disabled><label class="form-check-label" for="editGenderOther">Other</label></div>
+              </div></div>
+            <div class="col-md-6"><label class="form-label" for="editAdmissionDate">Admission Date <b>*</b></label><input type="date" class="form-control" id="editAdmissionDate" required disabled></div>
+            <div class="col-md-6"><label class="form-label" for="editAssignedDoctor">Assigned Doctor <b>*</b></label><select class="form-select" id="editAssignedDoctor" required disabled><option value="">Select doctor</option><option>Dr. Mehta</option><option>Dr. Kumar</option><option>Dr. Priya</option><option>Dr. Rao</option></select></div>
+            <div class="col-12"><label class="form-label" for="editAilment">Ailment <b>*</b></label><select class="form-select" id="editAilment" required disabled><option value="">Select ailment</option><option>Fever</option><option>Diabetes</option><option>Heart Problem</option><option>Migraine</option><option>Asthma</option><option>Hypertension</option><option>Fracture</option><option>Infection</option><option>Viral Fever</option><option>Other</option></select></div>
+          </div>
+          <div class="form-footer"><span class="form-hint">Patient ID cannot be changed.</span><button type="submit" id="updatePatientBtn" class="btn btn-primary px-4" disabled>Update Patient</button></div>
+        </form>
+      </div>
+
+      <div class="tab-pane fade" id="deletePane">
+        <div class="section-title"><div><h3>Delete Patient Record</h3><p>Find the patient record and confirm before permanently deleting it.</p></div><span class="step-tag danger-tag">DELETE RECORD</span></div>
+        <div class="delete-box">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6"><label class="form-label" for="deletePatientSelect">Select Patient to Delete</label><select class="form-select" id="deletePatientSelect"><option value="">Choose patient ID - Name</option></select></div>
+            <div class="col-md-3"><button type="button" id="previewDeleteBtn" class="btn btn-outline-secondary w-100">View Details</button></div>
+          </div>
+          <div id="deletePreview" class="delete-preview mt-4"><div class="preview-placeholder">Select a patient to view the record before deletion.</div></div>
+          <div class="text-end mt-3"><button type="button" id="confirmDeleteBtn" class="btn btn-danger px-4" disabled>Delete Patient Permanently</button></div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="reportsPane">
+        <div class="section-title"><div><h3>Patient Reports</h3><p>Generate reports using admission date, ailment keyword or assigned doctor.</p></div><span class="step-tag">REPORTS</span></div>
+        <div class="row g-3 report-cards">
+          <div class="col-lg-4"><div class="report-card"><div class="report-icon">▦</div><h4>Admission Date Report</h4><p>View patients admitted within a selected date range.</p><label class="form-label" for="reportStart">From date</label><input type="date" id="reportStart" class="form-control mb-2"><label class="form-label" for="reportEnd">To date</label><input type="date" id="reportEnd" class="form-control mb-3"><button id="admissionReportBtn" class="btn btn-primary w-100">Generate Report</button></div></div>
+          <div class="col-lg-4"><div class="report-card"><div class="report-icon">⌕</div><h4>Ailment Report</h4><p>Search patients by a matching ailment keyword.</p><label class="form-label" for="reportAilment">Ailment keyword</label><input id="reportAilment" class="form-control mb-3" placeholder="e.g. fever"><button id="ailmentReportBtn" class="btn btn-primary w-100">Generate Report</button></div></div>
+          <div class="col-lg-4"><div class="report-card"><div class="report-icon">⚕</div><h4>Doctor Report</h4><p>Find patients assigned to a particular doctor.</p><label class="form-label" for="reportDoctor">Doctor name</label><input id="reportDoctor" class="form-control mb-3" placeholder="e.g. Dr. Mehta"><button id="doctorReportBtn" class="btn btn-primary w-100">Generate Report</button></div></div>
+        </div>
+        <div class="report-results mt-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h4 class="mb-0">Report Results</h4><span id="reportResultCount" class="badge rounded-pill text-bg-light">No report generated</span></div><div class="table-responsive"><table class="table table-hover align-middle data-table"><thead><tr><th>ID</th><th>Patient</th><th>Age</th><th>Gender</th><th>Admission</th><th>Ailment</th><th>Doctor</th></tr></thead><tbody id="reportTableBody"><tr><td colspan="7" class="empty-cell">Choose a report above to display results.</td></tr></tbody></table></div></div>
+      </div>
+    </div>
+  </section>
+  <footer class="app-footer">CarePoint Hospital Management System <span>·</span> Spring Boot REST API <span>·</span> MySQL</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
